@@ -2,12 +2,30 @@
    WASEN-SHOP — Script principal
    ============================================================ */
 
-/* ⚙️ CONFIGURATION */
-const WHATSAPP_NUMBER = "221781300258"; // format international sans +
+/* ============================================================
+   CONFIGURATION — NUMÉROS WHATSAPP
+   Format lien  : sans +, sans espaces
+   Format texte : avec + et espaces
+   ============================================================ */
+const WHATSAPP_NUMBERS = {
+  commandes: {
+    number: "221774762800",
+    display: "+221 77 476 28 00",
+    label: "Commandes",
+    icon: "🛒",
+  },
+  service: {
+    number: "221781300258",
+    display: "+221 78 130 02 58",
+    label: "Service client",
+    icon: "💬",
+  },
+};
+
 const STORAGE_KEY = "wasen_shop_products";
 
 /* ============================================================
-   1. ÉCRAN DE CHARGEMENT — durée fixe + sécurités
+   1. ÉCRAN DE CHARGEMENT
    ============================================================ */
 (function initLoader() {
   const loader = document.getElementById("loader");
@@ -27,10 +45,7 @@ const STORAGE_KEY = "wasen_shop_products";
 
   if (!loader) return;
 
-  // Sécurité : ferme le loader après 3s max quoi qu'il arrive
   const safety = setTimeout(closeLoader, 3000);
-
-  // Durée fixe : 1,5 s
   const DURATION = 1500;
   const start = performance.now();
 
@@ -48,7 +63,7 @@ const STORAGE_KEY = "wasen_shop_products";
 })();
 
 /* ============================================================
-   2. NAVBAR (scroll + menu mobile)
+   2. NAVBAR
    ============================================================ */
 (function initNav() {
   const nav = document.getElementById("nav");
@@ -122,10 +137,9 @@ const STORAGE_KEY = "wasen_shop_products";
 })();
 
 /* ============================================================
-   4. CHARGEMENT DES PRODUITS (localStorage → products.json)
+   4. CHARGEMENT DES PRODUITS
    ============================================================ */
 async function loadProducts() {
-  // Priorité 1 : localStorage (mode admin local)
   const local = localStorage.getItem(STORAGE_KEY);
   if (local) {
     try {
@@ -135,7 +149,6 @@ async function loadProducts() {
       console.warn("localStorage corrompu, fallback JSON.");
     }
   }
-  // Priorité 2 : fichier products.json
   try {
     const res = await fetch("products.json");
     if (res.ok) return await res.json();
@@ -147,6 +160,7 @@ async function loadProducts() {
 
 /* ============================================================
    5. AFFICHAGE DES PRODUITS + REDIRECTION WHATSAPP
+   Chaque produit → 2 boutons : Commandes + Service client
    ============================================================ */
 (async function renderProducts() {
   const grid = document.getElementById("productsGrid");
@@ -165,10 +179,9 @@ async function loadProducts() {
   grid.innerHTML = products
     .filter((p) => p.available !== false)
     .map((p, i) => {
-      const waMessage = encodeURIComponent(
-        `Bonjour Wasen-Shop 👋, je suis intéressé(e) par le produit : "${p.name}" (${fmt(p.price)}). Est-il disponible ?`
-      );
-      const waLink = `https://wa.me/${WHATSAPP_NUMBER}?text=${waMessage}`;
+      const message = `Bonjour Wasen-Shop 👋, je suis intéressé(e) par le produit : "${p.name}" (${fmt(p.price)}). Est-il disponible ?`;
+      const waCmd = `https://wa.me/${WHATSAPP_NUMBERS.commandes.number}?text=${encodeURIComponent(message)}`;
+      const waSvc = `https://wa.me/${WHATSAPP_NUMBERS.service.number}?text=${encodeURIComponent(message)}`;
       const badgeClass = p.badgeType ? `product-card__badge--${p.badgeType}` : "";
 
       return `
@@ -186,16 +199,20 @@ async function loadProducts() {
               ${fmt(p.price)}
               ${p.oldPrice ? `<s>${fmt(p.oldPrice)}</s>` : ""}
             </p>
-            <a href="${waLink}" target="_blank" rel="noopener" class="product-card__btn">
-              Commander 💬
-            </a>
+            <div class="product-card__actions">
+              <a href="${waCmd}" target="_blank" rel="noopener" class="product-card__btn">
+                🛒 Commander
+              </a>
+              <a href="${waSvc}" target="_blank" rel="noopener" class="product-card__btn product-card__btn--alt">
+                💬 Infos
+              </a>
+            </div>
           </div>
         </article>
       `;
     })
     .join("");
 
-  // Réattache le curseur aux cartes générées
   const cursor = document.getElementById("cursor");
   if (cursor) {
     grid.querySelectorAll(".product-card").forEach((el) => {
@@ -204,10 +221,7 @@ async function loadProducts() {
     });
   }
 
-  // Réattache l'observer pour les nouvelles cartes
   observeReveals();
-
-  // Réattache le curseur aux liens nouvellement créés
   attachCursorHover();
 })();
 
@@ -235,14 +249,14 @@ function observeReveals() {
 }
 
 /* ============================================================
-   7. ATTACHE LE CURSEUR AUX LIENS EXISTANTS
+   7. CURSEUR SUR LIENS
    ============================================================ */
 function attachCursorHover() {
   const cursor = document.getElementById("cursor");
   if (!cursor) return;
 
   document.querySelectorAll("a, button, .product-card, .nav__link").forEach((el) => {
-    if (el.dataset.cursorBound) return; // éviter les doublons
+    if (el.dataset.cursorBound) return;
     el.dataset.cursorBound = "1";
     el.addEventListener("mouseenter", () => cursor.classList.add("is-active"));
     el.addEventListener("mouseleave", () => cursor.classList.remove("is-active"));
@@ -253,14 +267,12 @@ function attachCursorHover() {
    8. INITIALISATION
    ============================================================ */
 (function init() {
-  // Reveal sur tous les éléments statiques
   observeReveals();
-  // Curseur sur liens statiques
   attachCursorHover();
 })();
 
 /* ============================================================
-   9. ANNÉE DANS LE FOOTER
+   9. ANNÉE FOOTER
    ============================================================ */
 const yearEl = document.getElementById("year");
 if (yearEl) yearEl.textContent = new Date().getFullYear();
