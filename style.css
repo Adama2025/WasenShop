@@ -2,7 +2,6 @@
    WASEN-SHOP — Feuille de style principale
    ============================================================ */
 
-/* ---------- Variables ---------- */
 :root {
   --bg: #0a0a0b;
   --bg-soft: #111113;
@@ -19,7 +18,6 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* ---------- Reset ---------- */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body {
@@ -134,7 +132,7 @@ ul { list-style: none; }
 }
 
 /* ============================================================
-   CURSEUR PERSONNALISÉ — version visible, sans blend-mode
+   CURSEUR PERSONNALISÉ
    ============================================================ */
 .cursor,
 .cursor-dot {
@@ -148,7 +146,6 @@ ul { list-style: none; }
   opacity: 0;
   transition: opacity 0.3s ease;
 }
-
 .cursor {
   width: 36px;
   height: 36px;
@@ -158,16 +155,12 @@ ul { list-style: none; }
   transition: width 0.25s var(--ease), height 0.25s var(--ease),
               background 0.25s var(--ease), border-color 0.25s, opacity 0.3s;
 }
-
 .cursor-dot {
   width: 6px;
   height: 6px;
   background: var(--accent);
   box-shadow: 0 0 8px var(--accent);
 }
-
-/* N'affiche le curseur custom QUE si l'appareil a une souris fine.
-   Le curseur natif est masqué uniquement dans ce cas. */
 @media (hover: hover) and (pointer: fine) {
   body.has-custom-cursor,
   body.has-custom-cursor a,
@@ -587,25 +580,42 @@ ul { list-style: none; }
   font-weight: 400;
   margin-left: 0.4rem;
 }
-.product-card__btn {
+
+/* Deux boutons par carte produit */
+.product-card__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
   margin-top: 0.8rem;
+}
+.product-card__btn {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  padding: 0.7rem;
+  padding: 0.6rem 0.4rem;
   border-radius: 10px;
   background: rgba(198, 255, 61, 0.08);
   border: 1px solid rgba(198, 255, 61, 0.3);
   color: var(--accent);
   font-weight: 600;
-  font-size: 0.88rem;
+  font-size: 0.82rem;
   transition: background 0.3s, color 0.3s, transform 0.3s;
 }
 .product-card__btn:hover {
   background: var(--accent);
   color: #0a0a0b;
   transform: translateY(-2px);
+}
+.product-card__btn--alt {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: var(--line);
+  color: var(--text);
+}
+.product-card__btn--alt:hover {
+  background: var(--accent-2);
+  border-color: var(--accent-2);
+  color: #fff;
 }
 
 /* ============================================================
@@ -783,32 +793,59 @@ ul { list-style: none; }
 }
 
 /* ============================================================
-   BOUTON WHATSAPP FLOTTANT
+   BOUTONS WHATSAPP FLOTTANTS (2)
    ============================================================ */
-.float-wa {
+.float-wa-group {
   position: fixed;
   bottom: 1.6rem;
   right: 1.6rem;
   z-index: 700;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  align-items: flex-end;
+}
+.float-wa {
+  position: relative;
   width: 58px; height: 58px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: var(--wa);
   color: #fff;
-  box-shadow: 0 10px 30px -6px rgba(37, 211, 102, 0.6);
+  box-shadow: 0 10px 30px -6px rgba(0, 0, 0, 0.5);
   transition: transform 0.3s var(--ease), box-shadow 0.3s;
   animation: pulseWa 2.4s ease-in-out infinite;
 }
+.float-wa--cmd { background: var(--wa); }
+.float-wa--svc { background: var(--accent); color: #0a0a0b; animation-delay: -1.2s; }
 .float-wa svg { width: 28px; height: 28px; }
 .float-wa:hover {
-  transform: scale(1.1) rotate(6deg);
-  box-shadow: 0 16px 40px -8px rgba(37, 211, 102, 0.8);
+  transform: scale(1.08) rotate(6deg);
+  box-shadow: 0 16px 40px -8px rgba(37, 211, 102, 0.7);
 }
 @keyframes pulseWa {
   0%, 100% { box-shadow: 0 10px 30px -6px rgba(37, 211, 102, 0.6), 0 0 0 0 rgba(37, 211, 102, 0.4); }
   50% { box-shadow: 0 10px 30px -6px rgba(37, 211, 102, 0.6), 0 0 0 14px rgba(37, 211, 102, 0); }
 }
+
+.float-wa__label {
+  position: absolute;
+  right: calc(100% + 10px);
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(10, 10, 11, 0.95);
+  color: #fff;
+  padding: 0.35rem 0.8rem;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.float-wa:hover .float-wa__label { opacity: 1; }
 
 /* ============================================================
    ANIMATIONS D'APPARITION
@@ -854,7 +891,11 @@ ul { list-style: none; }
 
   .products__grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
   .footer__bottom { flex-direction: column; text-align: center; }
-  .float-wa { width: 52px; height: 52px; bottom: 1.2rem; right: 1.2rem; }
+
+  .float-wa-group { bottom: 1.2rem; right: 1.2rem; gap: 0.6rem; }
+  .float-wa { width: 52px; height: 52px; }
+  .float-wa svg { width: 24px; height: 24px; }
+  .float-wa__label { display: none; }
 }
 
 @media (max-width: 480px) {
@@ -863,7 +904,6 @@ ul { list-style: none; }
   .footer__top { grid-template-columns: 1fr; }
 }
 
-/* Accessibilité : mouvement réduit */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
